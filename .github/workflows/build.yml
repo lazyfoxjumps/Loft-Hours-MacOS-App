@@ -1,0 +1,65 @@
+# Cross-platform Loft Hours build. Runs on the cross-platform branch only.
+# The macOS app on `main` is untouched. Produces installers for both desktops
+# so the Windows build can be smoke-tested without a Mac->Windows cross-compile.
+name: build-crossplatform
+
+on:
+  push:
+    branches: [cross-platform]
+  pull_request:
+    branches: [cross-platform]
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: crossplatform
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Unit tests (core logic)
+        run: npx vitest run src/core
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+          - platform: windows-latest
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache cargo
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: crossplatform/src-tauri
+      - run: npm ci
+      - name: Build the app bundle
+        uses: tauri-apps/tauri-action@v0
+        with:
+          projectPath: crossplatform
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: loft-hours-${{ matrix.platform }}
+          path: |
+            crossplatform/src-tauri/target/release/bundle/**/*.dmg
+            crossplatform/src-tauri/target/release/bundle/**/*.app
+            crossplatform/src-tauri/target/release/bundle/**/*.msi
+            crossplatform/src-tauri/target/release/bundle/**/*.exe
+          if-no-files-found: ignore

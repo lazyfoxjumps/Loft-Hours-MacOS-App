@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/* Bundled fonts, copied from the macOS app's Resources/Fonts (offline parity). */
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/Nunito.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gaegu";
+  src: url("/fonts/Gaegu-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* Theme variables get overwritten at runtime by resolveTheme(); these are the
+   Light Academia defaults so first paint is never unstyled. */
+:root {
+  --accent: #8a4b32;
+  --background: #eadfc6;
+  --warn: #8b7a4d;
+  --break: #3e4a2e;
+  --done: #4a3526;
+  --activity: #5c7a9e;
+  --foreground: #2a1f15;
+  --muted: rgba(42, 31, 21, 0.55);
+  --surface: rgba(40, 30, 20, 0.06);
+  --surface-border: rgba(40, 30, 20, 0.14);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "Nunito", system-ui, -apple-system, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Handwritten display face for the wordmark and screen headings (Gaegu in the
+   macOS app's AppFont). */
+.font-display {
+  font-family: "Gaegu", "Nunito", cursive;
+  font-weight: 700;
+}
+
+/* Monospaced tabular digits for the timer readout. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+input,
+textarea {
+  font-family: inherit;
+}
